@@ -1,0 +1,386 @@
+@* HubConnectWelcome.razor *@
+
+<div class="modal-backdrop @(isOpen ? "" : "hidden")" @onclick="CloseModal">
+    <div class="modal-container" @onclick:stopPropagation="true">
+        <!-- LEFT SIDE - BLUE GRADIENT TEXT SECTION -->
+        <div class="left-panel">
+            <div class="text-content">
+                <h1>Start Your HUB Connect 365 Journey</h1>
+                <p>Get started with these essential videos to maximize your platform experience.</p>
+            </div>
+
+            <!-- Progress Indicator -->
+            <div class="progress-section">
+                <div class="progress-text">@completedTasks.Count / @tasks.Count videos watched</div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" style="width: @(ProgressPercentage)%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT SIDE - VIDEO BUTTONS -->
+        <div class="right-panel">
+            <!-- Close Button -->
+            <button class="close-button" @onclick="CloseModal">×</button>
+
+            <!-- Task List -->
+            <div class="task-list">
+                @foreach (var task in tasks)
+                {
+                    var isCompleted = completedTasks.Contains(task.Id);
+                    <div class="task-card @(isCompleted ? "completed" : "")">
+                        <div class="task-content">
+                            <div class="task-icon @(isCompleted ? "completed-icon" : "")">
+                                @if (isCompleted)
+                                {
+                                    <span>✓</span>
+                                }
+                                else
+                                {
+                                    <span>@task.Icon</span>
+                                }
+                            </div>
+                            <div class="task-details">
+                                <h3>@task.Title</h3>
+                                <p>@task.Description</p>
+                                <a href="@task.VideoUrl" target="_blank" class="watch-link" @onclick="@(() => HandleTaskClick(task.Id))">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                                    </svg>
+                                    <span>@(isCompleted ? "Watch Again" : "Watch Video")</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Bottom Button -->
+            <div class="bottom-section">
+                <button class="action-button" @onclick="CloseModal">
+                    @(completedTasks.Count == tasks.Count ? "Get Started" : "Continue Later")
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 50;
+    }
+
+    .modal-backdrop.hidden {
+        display: none;
+    }
+
+    .modal-container {
+        width: 825px;
+        height: 465px;
+        max-width: 95vw;
+        max-height: 95vh;
+        background-color: #fff;
+        border-radius: 1rem;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        display: flex;
+        overflow: hidden;
+    }
+
+    .left-panel {
+        position: relative;
+        width: 50%;
+        background-image: url('/HC365 Welcome.png');
+        background-size: cover;
+        background-position: center;
+        color: rgb(255, 255, 255);
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: center;
+        padding: 1rem;
+        padding-top: 1rem;
+    }
+
+    .background-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 60%;
+        background: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0));
+        z-index: 1;
+    }
+
+    .text-content {
+        position: relative;
+        z-index: 10;
+        text-align: center;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+    }
+
+    .text-content h1 {
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+        line-height: 1.2;
+    }
+
+    .text-content p {
+        font-size: 0.9rem;
+        font-weight: bold;
+        color: #ededed;
+        max-width: 32rem;
+        margin: 0 auto;
+    }
+
+    .progress-section {
+        position: absolute;
+        bottom: 1.5rem;
+        left: 2rem;
+        right: 2rem;
+        z-index: 10;
+    }
+
+    .progress-text {
+        font-size: 0.8rem;
+        color: #000000;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        line-height: 1.2;
+        text-shadow: 1px 1px 1px #EBD7AF, 1px 1px 3px #EBD7AF;
+    }
+
+    .progress-bar-container {
+        width: 100%;
+        background-color: #172554;
+        border-radius: 9999px;
+        height: 0.5rem;
+        overflow: hidden;
+    }
+
+    .progress-bar {
+        background-color: white;
+        height: 100%;
+        border-radius: 9999px;
+        transition: width 0.5s ease-out;
+    }
+
+    .right-panel {
+        position: relative;
+        width: 50%;
+        background-color: white;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .close-button {
+        position: absolute;
+        top: 0.5rem;
+        right: 0.5rem;
+        color: #9ca3af;
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        font-weight: bold;
+        cursor: pointer;
+        z-index: 10;
+        padding: 0.25rem;
+        line-height: 1;
+    }
+
+    .close-button:hover {
+        color: #4b5563;
+    }
+
+    .task-list {
+        flex: 1;
+        overflow-y: auto;
+        padding: 1.5rem;
+    }
+
+    .task-card {
+        width: 100%;
+        text-align: left;
+        padding: 0.75rem;
+        border-radius: 0.5rem;
+        border: 2px solid #bfdbfe;
+        background-color: white;
+        margin-bottom: 0.75rem;
+        transition: all 0.2s;
+        position: relative;
+    }
+
+    .task-card:hover {
+        border-color: #3b82f6;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .task-card.completed {
+        border-color: #22c55e;
+        background-color: #f0fdf4;
+    }
+
+    .task-content {
+        display: flex;
+        gap: 0.5rem;
+        align-items: flex-start;
+    }
+
+    .task-icon {
+        flex-shrink: 0;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 0.375rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        background-color: #dbeafe;
+    }
+
+    .task-icon.completed-icon {
+        background-color: #22c55e;
+        color: white;
+    }
+
+    .task-details {
+        flex: 1;
+    }
+
+    .task-details h3 {
+        font-size: 0.875rem;
+        font-weight: bold;
+        color: #111827;
+        margin-bottom: 0.25rem;
+    }
+
+    .task-details p {
+        font-size: 0.75rem;
+        color: #4b5563;
+        margin-bottom: 0.5rem;
+    }
+
+    .watch-link {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        color: #2563eb;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-decoration: none;
+        position: relative;
+        z-index: 10;
+    }
+
+    .watch-link:hover {
+        text-decoration: underline;
+    }
+
+    .watch-link svg {
+        width: 1rem;
+        height: 1rem;
+    }
+
+    .bottom-section {
+        padding: 1rem;
+        border-top: 1px solid #e5e7eb;
+        background-color: white;
+    }
+
+    .action-button {
+        width: 100%;
+        background-color: #2563eb;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        font-size: 0.875rem;
+    }
+
+    .action-button:hover {
+        background-color: #1d4ed8;
+    }
+</style>
+
+@code {
+    private bool isOpen = true;
+    private List<int> completedTasks = new List<int>();
+    private List<TaskItem> tasks = new List<TaskItem>();
+
+    protected override void OnInitialized()
+    {
+        tasks = new List<TaskItem>
+        {
+            new TaskItem
+            {
+                Id = 1,
+                Title = "Changing Login Credentials and Updating Your Profile",
+                Description = "Secure your account and personalize your profile settings.",
+                Icon = "👤",
+                VideoUrl = "https://www.youtube.com/watch?v=j4Ov_LECCkw"
+            },
+            new TaskItem
+            {
+                Id = 2,
+                Title = "The Importance of Claiming Your HUB Connect 365 Business Card Listing",
+                Description = "Learn why claiming your listing is essential for your business visibility.",
+                Icon = "🎯",
+                VideoUrl = "https://www.youtube.com/watch?v=5WlwLQtShmw"
+            },
+            new TaskItem
+            {
+                Id = 3,
+                Title = "Claiming and Certifying Your Business Card Listing",
+                Description = "Step-by-step guide to claim and certify your business presence.",
+                Icon = "✓",
+                VideoUrl = "https://www.youtube.com/watch?v=aksP_UiAG6o"
+            }
+        };
+    }
+
+    private async Task HandleTaskClick(int taskId)
+    {
+        Console.WriteLine($"Clicked task {taskId}");
+        Console.WriteLine($"Completed tasks before: {string.Join(",", completedTasks)}");
+        
+        if (!completedTasks.Contains(taskId))
+        {
+            completedTasks.Add(taskId);
+            Console.WriteLine($"Added task {taskId}");
+            Console.WriteLine($"Completed tasks after: {string.Join(",", completedTasks)}");
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private void CloseModal()
+    {
+        isOpen = false;
+    }
+
+    private int ProgressPercentage 
+    {
+        get 
+        {
+            if (tasks.Count == 0) return 0;
+            return (int)((completedTasks.Count / (double)tasks.Count) * 100);
+        }
+    }
+
+    private class TaskItem
+    {
+        public int Id { get; set; }
+        public string Title { get; set; } = "";
+        public string Description { get; set; } = "";
+        public string Icon { get; set; } = "";
+        public string VideoUrl { get; set; } = "";
+    }
+}
